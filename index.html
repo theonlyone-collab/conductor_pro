@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Conductor Pro Paraguay</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #11161d;
+    --bg-elev: #171e27;
+    --card: #1c2531;
+    --card-2: #212b39;
+    --border: #2b3644;
+    --text: #eef1f5;
+    --text-dim: #8b96a5;
+    --text-faint: #5f6b7a;
+    --amber: #f2a93b;
+    --amber-dim: #7a5b23;
+    --teal: #33c7a6;
+    --teal-dim: #184a3f;
+    --red: #ef5b57;
+    --red-dim: #4a201f;
+    --blue: #4fa3e3;
+    --radius: 16px;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--text); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; overscroll-behavior:none; user-select:none;
+  }
+  input, textarea, select{ user-select:text; }
+  #app{max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; background:
+    radial-gradient(1200px 400px at 50% -10%, #1a2330 0%, var(--bg) 60%);
+  }
+  header.topbar{
+    position:sticky; top:0; z-index:20; background:linear-gradient(180deg, var(--bg) 70%, transparent);
+    padding:18px 18px 8px 18px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{display:flex; flex-direction:column;}
+  .brand .eyebrow{font-family:var(--mono); font-size:10px; letter-spacing:.18em; color:var(--amber); text-transform:uppercase;}
+  .brand h1{margin:2px 0 0; font-size:19px; font-weight:800; letter-spacing:-0.01em;}
+  .date-pill{font-family:var(--mono); font-size:11px; color:var(--text-dim); background:var(--card); border:1px solid var(--border); padding:6px 10px; border-radius:20px; text-transform:capitalize;}
+
+  main{flex:1; padding:6px 16px 100px 16px; overflow-y:auto;}
+  .view{display:none; animation:fade .18s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  /* HERO GAUGE */
+  .hero{
+    background:linear-gradient(160deg, var(--card-2), var(--card) 60%);
+    border:1px solid var(--border); border-radius:20px; padding:20px; margin:8px 0 14px;
+    position:relative; overflow:hidden;
+  }
+  .hero::before{content:""; position:absolute; inset:0; background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 8px);
+    pointer-events:none;}
+  .hero-top{display:flex; justify-content:space-between; align-items:flex-start;}
+  .hero-label{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-dim);}
+  .hero-num{font-family:var(--mono); font-size:40px; font-weight:700; letter-spacing:-0.02em; margin-top:6px; font-variant-numeric:tabular-nums;}
+  .hero-num.pos{color:var(--teal);}
+  .hero-num.neg{color:var(--red);}
+  .hero-sub{font-size:12px; color:var(--text-dim); margin-top:4px;}
+  .gauge-wrap{width:74px; height:74px; position:relative; flex-shrink:0;}
+  .gauge-wrap svg{transform:rotate(-90deg);}
+  .gauge-pct{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:13px; font-weight:700; color:var(--amber);}
+  .hero-meta{display:flex; gap:16px; margin-top:16px; padding-top:14px; border-top:1px solid var(--border);}
+  .hero-meta div{flex:1;}
+  .hero-meta .k{font-family:var(--mono); font-size:15px; font-weight:700; font-variant-numeric:tabular-nums;}
+  .hero-meta .l{font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.08em; margin-top:2px;}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px;}
+  .card .l{font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.08em;}
+  .card .v{font-family:var(--mono); font-size:20px; font-weight:700; margin-top:6px; font-variant-numeric:tabular-nums;}
+  .card .v.small{font-size:16px;}
+  .card .v.amber{color:var(--amber);}
+  .card .v.teal{color:var(--teal);}
+  .card .v.red{color:var(--red);}
+
+  .section-title{display:flex; align-items:center; justify-content:space-between; margin:20px 0 10px;}
+  .section-title h2{font-size:13px; margin:0; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); font-weight:700;}
+  .chip-row{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px;}
+  .chip{font-family:var(--mono); font-size:11px; padding:6px 12px; border-radius:20px; border:1px solid var(--border); color:var(--text-dim); background:var(--card); white-space:nowrap; cursor:pointer;}
+  .chip.active{background:var(--amber); color:#1a1204; border-color:var(--amber); font-weight:700;}
+
+  .chart-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px;}
+  .chart-card canvas{max-height:180px;}
+
+  /* LISTS */
+  .list-item{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:12px; cursor:pointer;}
+  .list-item .badge{width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:14px; font-weight:800; flex-shrink:0;}
+  .list-item .info{flex:1; min-width:0;}
+  .list-item .info .t1{font-size:13.5px; font-weight:600;}
+  .list-item .info .t2{font-size:11.5px; color:var(--text-faint); margin-top:2px;}
+  .list-item .amt{font-family:var(--mono); font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; text-align:right;}
+  .list-item .amt.neg{color:var(--red);}
+  .list-item .amt.pos{color:var(--teal);}
+  .empty{text-align:center; padding:40px 20px; color:var(--text-faint);}
+  .empty .big{font-size:32px; margin-bottom:8px;}
+  .empty .t{font-size:13px;}
+
+  /* FAB + BOTTOM NAV */
+  .fab{
+    position:fixed; right:calc(50% - 240px + 18px); bottom:88px; z-index:30; width:56px; height:56px; border-radius:50%;
+    background:var(--amber); color:#1a1204; border:none; font-size:26px; font-weight:800;
+    box-shadow:0 8px 24px rgba(242,169,59,0.35); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  @media (max-width:516px){ .fab{ right:18px; } }
+  nav.bottomnav{
+    position:fixed; bottom:0; left:0; right:0; z-index:20;
+    max-width:480px; margin:0 auto; background:rgba(23,30,39,0.94); backdrop-filter:blur(10px);
+    border-top:1px solid var(--border); display:flex; padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+  }
+  nav.bottomnav button{
+    flex:1; background:none; border:none; color:var(--text-faint); display:flex; flex-direction:column; align-items:center;
+    gap:4px; font-family:var(--sans); font-size:9.5px; letter-spacing:.02em; padding:6px 2px; cursor:pointer;
+  }
+  nav.bottomnav button svg{width:21px; height:21px;}
+  nav.bottomnav button.active{color:var(--amber);}
+
+  /* MODAL / SHEET */
+  .overlay{position:fixed; inset:0; background:rgba(8,11,15,0.6); z-index:40; display:none; align-items:flex-end; justify-content:center;}
+  .overlay.active{display:flex;}
+  .sheet{
+    background:var(--bg-elev); width:100%; max-width:480px; border-radius:22px 22px 0 0; max-height:88vh; overflow-y:auto;
+    padding:10px 18px calc(22px + env(safe-area-inset-bottom)); animation:slideup .22s ease;
+  }
+  @keyframes slideup{from{transform:translateY(30px); opacity:0;} to{transform:none; opacity:1;}}
+  .sheet-handle{width:36px; height:4px; background:var(--border); border-radius:4px; margin:6px auto 14px;}
+  .sheet h3{margin:0 0 16px; font-size:17px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block; font-size:11.5px; color:var(--text-dim); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
+  .field input, .field select, .field textarea{
+    width:100%; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:11px 12px;
+    color:var(--text); font-size:15px; font-family:var(--sans);
+  }
+  .field input[type=number], .field input[type=time]{font-family:var(--mono);}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .platform-picker{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+  .platform-opt{border:1.5px solid var(--border); border-radius:12px; padding:10px; text-align:center; font-size:13px; font-weight:600; cursor:pointer; color:var(--text-dim);}
+  .platform-opt.sel{border-color:var(--amber); color:var(--amber); background:rgba(242,169,59,0.08);}
+  .btn{width:100%; padding:14px; border-radius:12px; border:none; font-size:15px; font-weight:700; cursor:pointer; font-family:var(--sans);}
+  .btn-primary{background:var(--amber); color:#1a1204;}
+  .btn-ghost{background:var(--card); color:var(--text-dim); border:1px solid var(--border); margin-top:8px;}
+  .btn-danger{background:transparent; color:var(--red); border:1px solid var(--red-dim); margin-top:8px;}
+  .calc-preview{background:var(--card-2); border:1px dashed var(--border); border-radius:10px; padding:10px 12px; font-family:var(--mono); font-size:12px; color:var(--text-dim); margin-bottom:14px; line-height:1.6;}
+  .tabs2{display:flex; gap:6px; margin-bottom:16px; background:var(--card); padding:4px; border-radius:12px;}
+  .tabs2 button{flex:1; background:none; border:none; padding:9px; border-radius:9px; color:var(--text-dim); font-size:12.5px; font-weight:600; cursor:pointer;}
+  .tabs2 button.active{background:var(--amber); color:#1a1204;}
+  .subview{display:none;}
+  .subview.active{display:block;}
+  .goal-bar-track{width:100%; height:8px; background:var(--card-2); border-radius:8px; overflow:hidden; margin-top:8px;}
+  .goal-bar-fill{height:100%; background:linear-gradient(90deg, var(--teal), var(--amber)); border-radius:8px;}
+  .toast{position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:var(--card-2); border:1px solid var(--border); padding:10px 18px; border-radius:20px; font-size:13px; z-index:60; opacity:0; transition:opacity .2s; pointer-events:none;}
+  .toast.show{opacity:1;}
+  ::-webkit-scrollbar{display:none;}
+  .link-btn{background:none;border:none;color:var(--amber);font-size:12.5px;font-weight:700;cursor:pointer;font-family:var(--sans);}
+  .divider-label{font-family:var(--mono); font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.1em; margin:16px 0 8px;}
+  .maint-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;}
+  .maint-opt{border:1.5px solid var(--border); border-radius:10px; padding:8px 4px; text-align:center; font-size:10.5px; cursor:pointer; color:var(--text-dim);}
+  .maint-opt.sel{border-color:var(--red); color:var(--red); background:rgba(239,91,87,0.08);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="eyebrow">Conductor Pro · PY</span>
+      <h1>Panel del día</h1>
+    </div>
+    <div class="date-pill" id="todayPill">--</div>
+  </header>
+
+  <main>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Ganancia neta · hoy</div>
+            <div class="hero-num" id="dashNeto">₲ 0</div>
+            <div class="hero-sub" id="dashNetoSub">Sin actividad registrada hoy</div>
+          </div>
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 74 74" width="74" height="74">
+              <circle cx="37" cy="37" r="30" fill="none" stroke="#2b3644" stroke-width="7"/>
+              <circle id="gaugeCircle" cx="37" cy="37" r="30" fill="none" stroke="#f2a93b" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+            </svg>
+            <div class="gauge-pct" id="gaugePct">0%</div>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div><div class="k" id="dashIngresos">₲ 0</div><div class="l">Ingresos</div></div>
+          <div><div class="k" id="dashGastos">₲ 0</div><div class="l">Gastos</div></div>
+          <div><div class="k" id="dashViajes">0</div><div class="l">Viajes</div></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><div class="l">Horas trabajadas</div><div class="v" id="dashHoras">0h 0m</div></div>
+        <div class="card"><div class="l">Km recorridos</div><div class="v" id="dashKm">0 km</div></div>
+        <div class="card"><div class="l">Ganancia / hora</div><div class="v teal small" id="dashGananciaHora">₲ 0</div></div>
+        <div class="card"><div class="l">Ganancia / km</div><div class="v teal small" id="dashGananciaKm">₲ 0</div></div>
+        <div class="card"><div class="l">Costo operativo / km</div><div class="v red small" id="dashCostoKm">₲ 0</div></div>
+        <div class="card"><div class="l">Ganancia prom. / viaje</div><div class="v amber small" id="dashGananciaViaje">₲ 0</div></div>
+      </div>
+
+      <div class="section-title"><h2>Rentabilidad — últimos 7 días</h2></div>
+      <div class="chart-card"><canvas id="chartWeek"></canvas></div>
+
+      <div class="section-title"><h2>Ingresos vs gastos — este mes</h2></div>
+      <div class="chart-card"><canvas id="chartMonth"></canvas></div>
+
+      <div class="section-title"><h2>Evolución de rentabilidad</h2></div>
+      <div class="chart-card"><canvas id="chartTrend"></canvas></div>
+
+      <div class="section-title"><h2>Objetivo diario</h2><span class="link-btn" onclick="nav('objetivos')">Ver todos ›</span></div>
+      <div class="card" id="dashGoalCard" style="margin-bottom:16px;">
+        <div class="l">Meta de hoy</div>
+        <div class="v small" id="dashGoalText">Sin meta definida</div>
+        <div class="goal-bar-track"><div class="goal-bar-fill" id="dashGoalBar" style="width:0%"></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ VIAJES ============ -->
+    <section class="view" id="view-viajes">
+      <div class="section-title" style="margin-top:12px;"><h2>Registro de viajes</h2></div>
+      <div class="chip-row" id="viajesFilter">
+        <div class="chip active" data-p="todas">Todas</div>
+        <div class="chip" data-p="Uber">Uber</div>
+        <div class="chip" data-p="Bolt">Bolt</div>
+        <div class="chip" data-p="Otra">Otra</div>
+      </div>
+      <div id="viajesList" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- ============ GASTOS ============ -->
+    <section class="view" id="view-gastos">
+      <div class="tabs2" style="margin-top:12px;">
+        <button class="active" data-gt="combustible" onclick="switchGastoTab('combustible')">Combustible</button>
+        <button data-gt="mantenimiento" onclick="switchGastoTab('mantenimiento')">Mantenim.</button>
+        <button data-gt="fijos" onclick="switchGastoTab('fijos')">Fijos</button>
+      </div>
+      <div class="subview active" id="gasto-combustible"></div>
+      <div class="subview" id="gasto-mantenimiento"></div>
+      <div class="subview" id="gasto-fijos"></div>
+    </section>
+
+    <!-- ============ REPORTES ============ -->
+    <section class="view" id="view-reportes">
+      <div class="section-title" style="margin-top:12px;"><h2>Reportes</h2></div>
+      <div class="tabs2">
+        <button class="active" data-rp="dia" onclick="switchReporte('dia')">Diario</button>
+        <button data-rp="semana" onclick="switchReporte('semana')">Semanal</button>
+        <button data-rp="mes" onclick="switchReporte('mes')">Mensual</button>
+      </div>
+      <div class="field"><input type="date" id="reporteFecha"></div>
+      <div class="grid2">
+        <div class="card"><div class="l">Total facturado</div><div class="v teal" id="repFacturado">₲ 0</div></div>
+        <div class="card"><div class="l">Total gastado</div><div class="v red" id="repGastado">₲ 0</div></div>
+        <div class="card"><div class="l">Ganancia neta</div><div class="v amber" id="repNeto">₲ 0</div></div>
+        <div class="card"><div class="l">Rentabilidad</div><div class="v small" id="repRent">0%</div></div>
+        <div class="card"><div class="l">Horas trabajadas</div><div class="v small" id="repHoras">0h</div></div>
+        <div class="card"><div class="l">Km recorridos</div><div class="v small" id="repKm">0 km</div></div>
+      </div>
+      <button class="btn btn-ghost" onclick="exportarCSV()">⬇ Exportar CSV (Excel)</button>
+      <button class="btn btn-ghost" onclick="window.print()">🖨 Exportar / Imprimir PDF</button>
+      <div class="divider-label">Detalle del período</div>
+      <div id="reporteDetalle"></div>
+    </section>
+
+    <!-- ============ MÁS (Vehículo, Objetivos, Config) ============ -->
+    <section class="view" id="view-mas">
+      <div class="section-title" style="margin-top:12px;"><h2>Mi vehículo</h2></div>
+      <div class="card" id="vehiculoCard" style="margin-bottom:16px; cursor:pointer;" onclick="openVehiculoModal()"></div>
+
+      <div class="section-title"><h2>Rendimiento del vehículo</h2></div>
+      <div class="grid2" style="margin-bottom:6px;">
+        <div class="card"><div class="l">Valor actual estimado</div><div class="v small" id="rvValorActual">—</div></div>
+        <div class="card"><div class="l">Depreciación mensual</div><div class="v small red" id="rvDeprecMensual">—</div></div>
+        <div class="card"><div class="l">Depreciación acumulada</div><div class="v small" id="rvDeprecAcum">—</div></div>
+        <div class="card"><div class="l">% depreciado</div><div class="v small amber" id="rvPctDeprec">—</div></div>
+        <div class="card"><div class="l">Consumo promedio</div><div class="v small teal" id="rvConsumo">—</div></div>
+        <div class="card"><div class="l">Costo combustible / km</div><div class="v small" id="rvCostoKmComb">—</div></div>
+      </div>
+      <div class="card" id="rvAlerta" style="display:none; margin-bottom:12px; border-color:var(--red-dim); background:rgba(239,91,87,0.06);"></div>
+      <div class="chart-card" id="rvChartCard" style="display:none;">
+        <div class="l" style="margin-bottom:8px;">Evolución del consumo (km/L por carga)</div>
+        <canvas id="chartConsumo"></canvas>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="l">Costo operativo real / km (combustible + mantenimiento + fijos + depreciación)</div>
+        <div class="v amber" id="rvCostoRealKm">—</div>
+        <div class="hero-sub" style="margin-top:6px;">Esto es lo que te cuesta cada km, contando el desgaste del auto — comparalo con tu ganancia por km del panel principal.</div>
+      </div>
+
+      <div class="section-title"><h2>Recordatorios</h2><span class="link-btn" onclick="openRecordatorioModal()">+ Nuevo</span></div>
+      <div id="recordatoriosList" style="margin-bottom:16px;"></div>
+
+      <div class="section-title" id="objetivos"><h2>Objetivos financieros</h2><span class="link-btn" onclick="openObjetivosModal()">Editar</span></div>
+      <div class="grid2" style="margin-bottom:16px;">
+        <div class="card"><div class="l">Meta diaria</div><div class="v small" id="metaDiaria">—</div></div>
+        <div class="card"><div class="l">Meta semanal</div><div class="v small" id="metaSemanal">—</div></div>
+        <div class="card"><div class="l">Meta mensual</div><div class="v small" id="metaMensual">—</div></div>
+        <div class="card"><div class="l">Progreso del mes</div><div class="v small amber" id="metaProgreso">0%</div></div>
+      </div>
+
+      <div class="section-title"><h2>Perfil del conductor</h2></div>
+      <div class="card" style="margin-bottom:16px; cursor:pointer;" onclick="openPerfilModal()">
+        <div class="l">Nombre</div>
+        <div class="v small" id="perfilNombre">Toca para configurar</div>
+      </div>
+
+      <div class="section-title"><h2>Copia de seguridad</h2></div>
+      <button class="btn btn-ghost" onclick="exportarBackup()">⬇ Descargar copia (JSON)</button>
+      <label class="btn btn-ghost" style="display:block; text-align:center;">
+        ⬆ Restaurar copia
+        <input type="file" accept=".json" style="display:none" onchange="importarBackup(event)">
+      </label>
+      <div style="height:20px;"></div>
+    </section>
+
+  </main>
+
+  <button class="fab" id="fabBtn">+</button>
+
+  <nav class="bottomnav">
+    <button class="navbtn active" data-view="dashboard" onclick="nav('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
+      Panel
+    </button>
+    <button class="navbtn" data-view="viajes" onclick="nav('viajes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h1l1.5-4.5A2 2 0 0 1 7.4 11h9.2a2 2 0 0 1 1.9 1.5L20 17h1M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M5 17h14"/></svg>
+      Viajes
+    </button>
+    <button class="navbtn" data-view="gastos" onclick="nav('gastos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 .8 3 2c0 2.5-6 1-6 3.5 0 1.2 1.3 2 3 2s3-1.1 3-2.5"/></svg>
+      Gastos
+    </button>
+    <button class="navbtn" data-view="reportes" onclick="nav('reportes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 16v-4M12 16V8M16 16v-7"/></svg>
+      Reportes
+    </button>
+    <button class="navbtn" data-view="mas" onclick="nav('mas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      Más
+    </button>
+  </nav>
+
+  <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ============================================================
+   CONDUCTOR PRO PARAGUAY — MVP
+   Persistencia: window.storage (Artifacts storage API)
+   ============================================================ */
+
+const STORE_KEY = 'cpp-data-v1';
+let DB = {
+  perfil: { nombre: '', telefono: '' },
+  vehiculo: { marca:'', modelo:'', anio:'', matricula:'', kmActual:0, precioCompra:0, fechaCompra:'', vidaUtilAnios:5, valorResidualPct:20 },
+  viajes: [],        // {id, fecha, plataforma, hInicio, hFin, monto, propina, bonif, cantViajes, km}
+  combustible: [],   // {id, fecha, litros, precioLitro, total, km, estacion}
+  mantenimiento: [], // {id, fecha, tipo, monto, descripcion, km}
+  fijos: [],         // {id, fecha, tipo, monto}
+  recordatorios: [], // {id, tipo, fecha, km}
+  objetivos: { diaria:0, semanal:0, mensual:0 }
+};
+
+let loaded = false;
+
+async function loadDB(){
+  try{
+    const res = await window.storage.get(STORE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      DB = Object.assign(DB, parsed);
+    }
+  }catch(e){ /* no existing data yet */ }
+  loaded = true;
+  renderAll();
+}
+
+let saveTimer = null;
+function saveDB(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await window.storage.set(STORE_KEY, JSON.stringify(DB), false); }
+    catch(e){ console.error('Error guardando datos', e); showToast('⚠ No se pudo guardar'); }
+  }, 250);
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ---------- Utilidades de formato ---------- */
+function gs(n){
+  n = Math.round(n||0);
+  return '₲ ' + n.toLocaleString('es-PY');
+}
+function fmtHoras(horasDecimal){
+  const h = Math.floor(horasDecimal);
+  const m = Math.round((horasDecimal - h)*60);
+  return h + 'h ' + m + 'm';
+}
+function todayISO(d){
+  d = d || new Date();
+  return d.toISOString().slice(0,10);
+}
+function isoToLabel(iso){
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('es-PY', {weekday:'short', day:'numeric', month:'short'});
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function horasEntre(hIni, hFin){
+  if(!hIni || !hFin) return 0;
+  const [h1,m1] = hIni.split(':').map(Number);
+  const [h2,m2] = hFin.split(':').map(Number);
+  let mins = (h2*60+m2) - (h1*60+m1);
+  if(mins < 0) mins += 24*60;
+  return mins/60;
+}
+
+/* ---------- Cálculo de totales por rango de fechas (inclusive) ---------- */
+function totalesRango(desdeISO, hastaISO){
+  const inRange = (f) => f >= desdeISO && f <= hastaISO;
+  const viajes = DB.viajes.filter(v => inRange(v.fecha));
+  const combustible = DB.combustible.filter(g => inRange(g.fecha));
+  const mantenimiento = DB.mantenimiento.filter(g => inRange(g.fecha));
+  const fijos = DB.fijos.filter(g => inRange(g.fecha));
+
+  const ingresos = viajes.reduce((s,v)=> s + (Number(v.monto)||0) + (Number(v.propina)||0) + (Number(v.bonif)||0), 0);
+  const gastoCombustible = combustible.reduce((s,g)=> s + (Number(g.total)||0), 0);
+  const gastoMantenimiento = mantenimiento.reduce((s,g)=> s + (Number(g.monto)||0), 0);
+  const gastoFijos = fijos.reduce((s,g)=> s + (Number(g.monto)||0), 0);
+  const gastos = gastoCombustible + gastoMantenimiento + gastoFijos;
+  const neto = ingresos - gastos;
+  const cantViajes = viajes.reduce((s,v)=> s + (Number(v.cantViajes)||1), 0);
+  const horas = viajes.reduce((s,v)=> s + horasEntre(v.hInicio, v.hFin), 0);
+  const km = viajes.reduce((s,v)=> s + (Number(v.km)||0), 0);
+
+  return {
+    ingresos, gastos, neto, cantViajes, horas, km,
+    gastoCombustible, gastoMantenimiento, gastoFijos,
+    gananciaHora: horas > 0 ? neto/horas : 0,
+    gananciaKm: km > 0 ? neto/km : 0,
+    costoKm: km > 0 ? gastos/km : 0,
+    gananciaViaje: cantViajes > 0 ? neto/cantViajes : 0,
+    rentabilidad: ingresos > 0 ? (neto/ingresos)*100 : 0,
+    viajes, combustible, mantenimiento, fijos
+  };
+}
+
+/* ---------- Depreciación del vehículo (método lineal) ---------- */
+function calcDepreciacion(){
+  const v = DB.vehiculo;
+  const precio = Number(v.precioCompra)||0;
+  if(!precio || !v.fechaCompra){
+    return { valido:false, valorActual:0, depreciacionMensual:0, depreciacionAcumulada:0, pctDepreciado:0, mesesTranscurridos:0, mesesRestantes:0 };
+  }
+  const vidaUtilMeses = Math.max(1, (Number(v.vidaUtilAnios)||5) * 12);
+  const valorResidual = precio * (Number(v.valorResidualPct)||0)/100;
+  const depreciacionMensual = (precio - valorResidual) / vidaUtilMeses;
+  const compra = new Date(v.fechaCompra+'T00:00:00');
+  const ahora = new Date();
+  let meses = (ahora.getFullYear()-compra.getFullYear())*12 + (ahora.getMonth()-compra.getMonth());
+  meses = Math.max(0, meses);
+  const mesesTranscurridos = Math.min(meses, vidaUtilMeses);
+  const depreciacionAcumulada = depreciacionMensual * mesesTranscurridos;
+  const valorActual = Math.max(valorResidual, precio - depreciacionAcumulada);
+  return {
+    valido:true, valorActual, depreciacionMensual, depreciacionAcumulada,
+    pctDepreciado: precio>0 ? (depreciacionAcumulada/precio)*100 : 0,
+    mesesTranscurridos, mesesRestantes: Math.max(0, vidaUtilMeses-mesesTranscurridos)
+  };
+}
+
+/* ---------- Consumo de combustible (km/L entre cargas consecutivas) ---------- */
+function calcConsumo(){
+  const cargas = DB.combustible.filter(g=>g.km>0).sort((a,b)=> a.km - b.km || a.fecha.localeCompare(b.fecha));
+  const puntos = []; // {fecha, kmL, gsKm}
+  for(let i=1;i<cargas.length;i++){
+    const prev = cargas[i-1], cur = cargas[i];
+    const km = cur.km - prev.km;
+    const litros = Number(cur.litros)||0;
+    if(km>0 && litros>0){
+      const kmL = km/litros;
+      const gsKm = km>0 ? (Number(cur.total)||0)/km : 0;
+      puntos.push({ fecha: cur.fecha, kmL, gsKm, km, litros });
+    }
+  }
+  const promedioKmL = puntos.length ? puntos.reduce((s,p)=>s+p.kmL,0)/puntos.length : 0;
+  const promedioGsKm = puntos.length ? puntos.reduce((s,p)=>s+p.gsKm,0)/puntos.length : 0;
+  // tendencia: comparar últimos 3 vs anteriores 3 (si hay suficientes datos)
+  let alerta = null;
+  if(puntos.length>=4){
+    const recientes = puntos.slice(-3);
+    const anteriores = puntos.slice(-6,-3);
+    if(anteriores.length){
+      const pRec = recientes.reduce((s,p)=>s+p.kmL,0)/recientes.length;
+      const pAnt = anteriores.reduce((s,p)=>s+p.kmL,0)/anteriores.length;
+      if(pAnt>0 && pRec < pAnt*0.9) alerta = 'El rendimiento bajó respecto a cargas anteriores. Puede ser momento de revisar el vehículo.';
+    }
+  }
+  return { puntos, promedioKmL, promedioGsKm, alerta };
+}
+
+/* ============================================================
+   NAVEGACIÓN
+   ============================================================ */
+let charts = {};
+function nav(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.view===view));
+  document.getElementById('fabBtn').style.display = (view==='mas') ? 'none' : 'flex';
+  if(view==='dashboard') renderDashboard();
+  if(view==='viajes') renderViajes();
+  if(view==='gastos') renderGastos();
+  if(view==='reportes') renderReportes();
+  if(view==='mas') renderMas();
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function renderDashboard(){
+  const hoy = todayISO();
+  const t = totalesRango(hoy, hoy);
+
+  document.getElementById('dashNeto').textContent = gs(t.neto);
+  document.getElementById('dashNeto').className = 'hero-num ' + (t.neto >= 0 ? 'pos' : 'neg');
+  document.getElementById('dashNetoSub').textContent = t.cantViajes>0
+    ? t.cantViajes + ' viajes registrados hoy'
+    : 'Sin actividad registrada hoy';
+  document.getElementById('dashIngresos').textContent = gs(t.ingresos);
+  document.getElementById('dashGastos').textContent = gs(t.gastos);
+  document.getElementById('dashViajes').textContent = t.cantViajes;
+  document.getElementById('dashHoras').textContent = fmtHoras(t.horas);
+  document.getElementById('dashKm').textContent = Math.round(t.km).toLocaleString('es-PY') + ' km';
+  document.getElementById('dashGananciaHora').textContent = gs(t.gananciaHora);
+  document.getElementById('dashGananciaKm').textContent = gs(t.gananciaKm);
+  document.getElementById('dashCostoKm').textContent = gs(t.costoKm);
+  document.getElementById('dashGananciaViaje').textContent = gs(t.gananciaViaje);
+
+  // gauge vs meta diaria
+  const meta = Number(DB.objetivos.diaria)||0;
+  const pct = meta>0 ? Math.min(100, Math.round((t.neto/meta)*100)) : 0;
+  const circumference = 188.5;
+  document.getElementById('gaugeCircle').setAttribute('stroke-dashoffset', circumference - (circumference*pct/100));
+  document.getElementById('gaugePct').textContent = pct + '%';
+
+  if(meta>0){
+    document.getElementById('dashGoalText').textContent = gs(t.neto) + ' de ' + gs(meta);
+    document.getElementById('dashGoalBar').style.width = Math.min(100,pct)+'%';
+  } else {
+    document.getElementById('dashGoalText').textContent = 'Sin meta definida — configurala en "Más"';
+    document.getElementById('dashGoalBar').style.width = '0%';
+  }
+
+  renderChartWeek();
+  renderChartMonth();
+  renderChartTrend();
+}
+
+function lastNDays(n){
+  const arr = [];
+  for(let i=n-1;i>=0;i--){
+    const d = new Date();
+    d.setDate(d.getDate()-i);
+    arr.push(todayISO(d));
+  }
+  return arr;
+}
+
+function renderChartWeek(){
+  const days = lastNDays(7);
+  const data = days.map(d => totalesRango(d,d).neto);
+  const labels = days.map(d => isoToLabel(d).split(' ')[0]);
+  if(charts.week) charts.week.destroy();
+  charts.week = new Chart(document.getElementById('chartWeek'), {
+    type:'bar',
+    data:{ labels, datasets:[{ data, backgroundColor: data.map(v=>v>=0?'#33c7a6':'#ef5b57'), borderRadius:6, maxBarThickness:26 }]},
+    options: chartOpts(true)
+  });
+}
+
+function renderChartMonth(){
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  const first = todayISO(new Date(year, month, 1));
+  const last = todayISO(new Date(year, month+1, 0));
+  const t = totalesRango(first, last);
+  if(charts.month) charts.month.destroy();
+  charts.month = new Chart(document.getElementById('chartMonth'), {
+    type:'bar',
+    data:{ labels:['Este mes'], datasets:[
+      {label:'Ingresos', data:[t.ingresos], backgroundColor:'#33c7a6', borderRadius:6, maxBarThickness:40},
+      {label:'Gastos', data:[t.gastos], backgroundColor:'#ef5b57', borderRadius:6, maxBarThickness:40}
+    ]},
+    options: chartOpts(true, true)
+  });
+}
+
+function renderChartTrend(){
+  // últimos 6 meses: rentabilidad %
+  const labels = [], data = [];
+  const now = new Date();
+  for(let i=5;i>=0;i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const first = todayISO(new Date(d.getFullYear(), d.getMonth(), 1));
+    const last = todayISO(new Date(d.getFullYear(), d.getMonth()+1, 0));
+    const t = totalesRango(first,last);
+    labels.push(d.toLocaleDateString('es-PY',{month:'short'}));
+    data.push(Math.round(t.rentabilidad));
+  }
+  if(charts.trend) charts.trend.destroy();
+  charts.trend = new Chart(document.getElementById('chartTrend'), {
+    type:'line',
+    data:{ labels, datasets:[{ data, borderColor:'#f2a93b', backgroundColor:'rgba(242,169,59,0.12)', fill:true, tension:0.35, pointRadius:3, pointBackgroundColor:'#f2a93b' }]},
+    options: chartOpts(false)
+  });
+}
+
+function chartOpts(showLegend, legendTop){
+  return {
+    responsive:true,
+    plugins:{ legend:{ display: !!showLegend, position: 'top', labels:{color:'#8b96a5', boxWidth:10, font:{size:10.5}} } },
+    scales:{
+      x:{ ticks:{color:'#5f6b7a', font:{size:10}}, grid:{display:false} },
+      y:{ ticks:{color:'#5f6b7a', font:{size:10}}, grid:{color:'#232c38'} }
+    }
+  };
+}
+
+/* ============================================================
+   VIAJES
+   ============================================================ */
+let viajesFilterP = 'todas';
+document.getElementById('viajesFilter').addEventListener('click', (e)=>{
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  document.querySelectorAll('#viajesFilter .chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  viajesFilterP = chip.dataset.p;
+  renderViajes();
+});
+
+const PLATFORM_COLOR = { Uber:'#5b6bff', Bolt:'#34d186', Otra:'#8b96a5' };
+
+function renderViajes(){
+  const list = document.getElementById('viajesList');
+  let items = [...DB.viajes].sort((a,b)=> (b.fecha+b.hInicio).localeCompare(a.fecha+a.hInicio));
+  if(viajesFilterP !== 'todas') items = items.filter(v=>v.plataforma===viajesFilterP);
+
+  if(items.length===0){
+    list.innerHTML = `<div class="empty"><div class="big">🚗</div><div class="t">Sin viajes registrados.<br>Tocá el botón + para agregar el primero.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(v=>{
+    const total = (Number(v.monto)||0)+(Number(v.propina)||0)+(Number(v.bonif)||0);
+    const horas = horasEntre(v.hInicio, v.hFin);
+    return `<div class="list-item" onclick="openViajeModal('${v.id}')">
+      <div class="badge" style="background:${PLATFORM_COLOR[v.plataforma]||'#333'}22; color:${PLATFORM_COLOR[v.plataforma]||'#8b96a5'}">${v.plataforma.slice(0,2).toUpperCase()}</div>
+      <div class="info">
+        <div class="t1">${v.plataforma} · ${v.cantViajes||1} viaje(s)</div>
+        <div class="t2">${isoToLabel(v.fecha)} · ${v.hInicio||'--'}–${v.hFin||'--'} (${fmtHoras(horas)}) · ${v.km||0} km</div>
+      </div>
+      <div class="amt pos">${gs(total)}</div>
+    </div>`;
+  }).join('');
+}
+
+function openViajeModal(id){
+  const v = id ? DB.viajes.find(x=>x.id===id) : null;
+  const plataformas = ['Uber','Bolt','Otra'];
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>${v?'Editar viaje':'Nuevo viaje'}</h3>
+    <div class="platform-picker" id="platPicker">
+      ${plataformas.map(p=>`<div class="platform-opt ${v&&v.plataforma===p?'sel':''}" data-p="${p}">${p}</div>`).join('')}
+    </div>
+    <div class="row2">
+      <div class="field"><label>Fecha</label><input type="date" id="f_fecha" value="${v?v.fecha:todayISO()}"></div>
+      <div class="field"><label>Cant. de viajes</label><input type="number" id="f_cant" value="${v?v.cantViajes:1}" min="1"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Hora inicio</label><input type="time" id="f_hini" value="${v?v.hInicio:''}"></div>
+      <div class="field"><label>Hora fin</label><input type="time" id="f_hfin" value="${v?v.hFin:''}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Monto ganado (₲)</label><input type="number" id="f_monto" value="${v?v.monto:''}" placeholder="0"></div>
+      <div class="field"><label>Kilómetros</label><input type="number" id="f_km" value="${v?v.km:''}" placeholder="0"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Propina (₲)</label><input type="number" id="f_propina" value="${v?v.propina:0}" placeholder="0"></div>
+      <div class="field"><label>Bonificación (₲)</label><input type="number" id="f_bonif" value="${v?v.bonif:0}" placeholder="0"></div>
+    </div>
+    <div class="calc-preview" id="f_preview">Completá los datos para ver el cálculo automático.</div>
+    <button class="btn btn-primary" onclick="guardarViaje('${v?v.id:''}')">Guardar viaje</button>
+    ${v?'<button class="btn btn-danger" onclick="borrarViaje(\''+v.id+'\')">Eliminar viaje</button>':''}
+  `;
+  let selPlat = v ? v.plataforma : 'Uber';
+  document.getElementById('platPicker').addEventListener('click', e=>{
+    const opt = e.target.closest('.platform-opt');
+    if(!opt) return;
+    document.querySelectorAll('.platform-opt').forEach(o=>o.classList.remove('sel'));
+    opt.classList.add('sel');
+    selPlat = opt.dataset.p;
+  });
+  if(!v){ sheet.querySelector('.platform-opt[data-p="Uber"]').classList.add('sel'); }
+  sheet.__getPlat = ()=>selPlat;
+
+  ['f_hini','f_hfin','f_monto','f_propina','f_bonif','f_km','f_cant'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', updateViajePreview);
+  });
+  updateViajePreview();
+  openSheet();
+}
+
+function updateViajePreview(){
+  const monto = Number(document.getElementById('f_monto').value)||0;
+  const propina = Number(document.getElementById('f_propina').value)||0;
+  const bonif = Number(document.getElementById('f_bonif').value)||0;
+  const km = Number(document.getElementById('f_km').value)||0;
+  const cant = Number(document.getElementById('f_cant').value)||1;
+  const hini = document.getElementById('f_hini').value;
+  const hfin = document.getElementById('f_hfin').value;
+  const total = monto+propina+bonif;
+  const horas = horasEntre(hini,hfin);
+  const porViaje = cant>0 ? total/cant : 0;
+  const porHora = horas>0 ? total/horas : 0;
+  const porKm = km>0 ? total/km : 0;
+  document.getElementById('f_preview').innerHTML =
+    `Total: ${gs(total)}  ·  Por viaje: ${gs(porViaje)}<br>Por hora: ${gs(porHora)}  ·  Por km: ${gs(porKm)}`;
+}
+
+function guardarViaje(id){
+  const plataforma = document.getElementById('sheet').__getPlat();
+  const data = {
+    id: id || uid(),
+    fecha: document.getElementById('f_fecha').value || todayISO(),
+    plataforma,
+    hInicio: document.getElementById('f_hini').value,
+    hFin: document.getElementById('f_hfin').value,
+    monto: Number(document.getElementById('f_monto').value)||0,
+    propina: Number(document.getElementById('f_propina').value)||0,
+    bonif: Number(document.getElementById('f_bonif').value)||0,
+    cantViajes: Number(document.getElementById('f_cant').value)||1,
+    km: Number(document.getElementById('f_km').value)||0
+  };
+  if(id){
+    const idx = DB.viajes.findIndex(x=>x.id===id);
+    DB.viajes[idx] = data;
+  } else {
+    DB.viajes.push(data);
+  }
+  saveDB(); closeSheet(); renderViajes(); renderDashboard();
+  showToast('✓ Viaje guardado');
+}
+function borrarViaje(id){
+  DB.viajes = DB.viajes.filter(x=>x.id!==id);
+  saveDB(); closeSheet(); renderViajes(); renderDashboard();
+  showToast('Viaje eliminado');
+}
+
+/* ============================================================
+   GASTOS — Combustible / Mantenimiento / Fijos
+   ============================================================ */
+let gastoTab = 'combustible';
+function switchGastoTab(tab){
+  gastoTab = tab;
+  document.querySelectorAll('#view-gastos .tabs2 button').forEach(b=>b.classList.toggle('active', b.dataset.gt===tab));
+  document.querySelectorAll('#view-gastos .subview').forEach(s=>s.classList.remove('active'));
+  document.getElementById('gasto-'+tab).classList.add('active');
+}
+
+function renderGastos(){
+  renderCombustibleList();
+  renderMantenimientoList();
+  renderFijosList();
+}
+
+function renderCombustibleList(){
+  const el = document.getElementById('gasto-combustible');
+  const items = [...DB.combustible].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  el.innerHTML = items.length===0
+    ? `<div class="empty"><div class="big">⛽</div><div class="t">Sin cargas registradas.<br>Tocá + para agregar una carga de combustible.</div></div>`
+    : items.map(g=>`<div class="list-item" onclick="openCombustibleModal('${g.id}')">
+        <div class="badge" style="background:#f2a93b22; color:#f2a93b">⛽</div>
+        <div class="info"><div class="t1">${g.litros} L · ${g.estacion||'Estación s/d'}</div>
+        <div class="t2">${isoToLabel(g.fecha)} · ${gs(g.precioLitro)}/L · Km ${g.km||'—'}</div></div>
+        <div class="amt neg">-${gs(g.total)}</div>
+      </div>`).join('');
+}
+function renderMantenimientoList(){
+  const el = document.getElementById('gasto-mantenimiento');
+  const items = [...DB.mantenimiento].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  el.innerHTML = items.length===0
+    ? `<div class="empty"><div class="big">🔧</div><div class="t">Sin mantenimientos registrados.</div></div>`
+    : items.map(g=>`<div class="list-item" onclick="openMantenimientoModal('${g.id}')">
+        <div class="badge" style="background:#4fa3e322; color:#4fa3e3">🔧</div>
+        <div class="info"><div class="t1">${g.tipo}</div>
+        <div class="t2">${isoToLabel(g.fecha)} ${g.descripcion?'· '+g.descripcion:''}</div></div>
+        <div class="amt neg">-${gs(g.monto)}</div>
+      </div>`).join('');
+}
+function renderFijosList(){
+  const el = document.getElementById('gasto-fijos');
+  const items = [...DB.fijos].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  el.innerHTML = items.length===0
+    ? `<div class="empty"><div class="big">📋</div><div class="t">Sin gastos fijos registrados.</div></div>`
+    : items.map(g=>`<div class="list-item" onclick="openFijoModal('${g.id}')">
+        <div class="badge" style="background:#ef5b5722; color:#ef5b57">📋</div>
+        <div class="info"><div class="t1">${g.tipo}</div>
+        <div class="t2">${isoToLabel(g.fecha)}</div></div>
+        <div class="amt neg">-${gs(g.monto)}</div>
+      </div>`).join('');
+}
+
+/* -- Combustible modal -- */
+function openCombustibleModal(id){
+  const g = id ? DB.combustible.find(x=>x.id===id) : null;
+  document.getElementById('sheet').innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>${g?'Editar carga':'Nueva carga de combustible'}</h3>
+    <div class="field"><label>Fecha</label><input type="date" id="c_fecha" value="${g?g.fecha:todayISO()}"></div>
+    <div class="row2">
+      <div class="field"><label>Litros cargados</label><input type="number" id="c_litros" value="${g?g.litros:''}" placeholder="0"></div>
+      <div class="field"><label>Precio / litro (₲)</label><input type="number" id="c_precio" value="${g?g.precioLitro:''}" placeholder="0"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Total pagado (₲)</label><input type="number" id="c_total" value="${g?g.total:''}" placeholder="Auto"></div>
+      <div class="field"><label>Kilometraje actual</label><input type="number" id="c_km" value="${g?g.km:''}" placeholder="0"></div>
+    </div>
+    <div class="field"><label>Estación de servicio</label><input type="text" id="c_estacion" value="${g?g.estacion:''}" placeholder="Ej: Petrobras Sajonia"></div>
+    <button class="btn btn-primary" onclick="guardarCombustible('${g?g.id:''}')">Guardar carga</button>
+    ${g?'<button class="btn btn-danger" onclick="borrarItem(\'combustible\',\''+g.id+'\')">Eliminar</button>':''}
+  `;
+  const litros = document.getElementById('c_litros'), precio = document.getElementById('c_precio'), total = document.getElementById('c_total');
+  let totalManual = false;
+  total.addEventListener('input', ()=> totalManual = true);
+  [litros,precio].forEach(inp=>inp.addEventListener('input', ()=>{
+    if(!totalManual){
+      const l = Number(litros.value)||0, p = Number(precio.value)||0;
+      if(l && p) total.value = Math.round(l*p);
+    }
+  }));
+  openSheet();
+}
+function guardarCombustible(id){
+  const data = {
+    id: id||uid(),
+    fecha: document.getElementById('c_fecha').value||todayISO(),
+    litros: Number(document.getElementById('c_litros').value)||0,
+    precioLitro: Number(document.getElementById('c_precio').value)||0,
+    total: Number(document.getElementById('c_total').value)||0,
+    km: Number(document.getElementById('c_km').value)||0,
+    estacion: document.getElementById('c_estacion').value.trim()
+  };
+  if(id){ const i=DB.combustible.findIndex(x=>x.id===id); DB.combustible[i]=data; }
+  else DB.combustible.push(data);
+  if(data.km) DB.vehiculo.kmActual = Math.max(DB.vehiculo.kmActual||0, data.km);
+  saveDB(); closeSheet(); renderGastos(); renderDashboard();
+  showToast('✓ Carga guardada');
+}
+
+/* -- Mantenimiento modal -- */
+const MANT_TIPOS = ['Aceite','Cubiertas','Frenos','Reparación','Lavado','Alineación','Balanceo','Otro'];
+function openMantenimientoModal(id){
+  const g = id ? DB.mantenimiento.find(x=>x.id===id) : null;
+  document.getElementById('sheet').innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>${g?'Editar mantenimiento':'Nuevo mantenimiento'}</h3>
+    <div class="maint-grid" id="mantPicker">
+      ${MANT_TIPOS.map(t=>`<div class="maint-opt ${g&&g.tipo===t?'sel':''}" data-t="${t}">${t}</div>`).join('')}
+    </div>
+    <div class="row2">
+      <div class="field"><label>Fecha</label><input type="date" id="m_fecha" value="${g?g.fecha:todayISO()}"></div>
+      <div class="field"><label>Monto (₲)</label><input type="number" id="m_monto" value="${g?g.monto:''}" placeholder="0"></div>
+    </div>
+    <div class="field"><label>Kilometraje</label><input type="number" id="m_km" value="${g?g.km:''}" placeholder="0"></div>
+    <div class="field"><label>Descripción (opcional)</label><textarea id="m_desc" rows="2">${g?g.descripcion||'':''}</textarea></div>
+    <button class="btn btn-primary" onclick="guardarMantenimiento('${g?g.id:''}')">Guardar</button>
+    ${g?'<button class="btn btn-danger" onclick="borrarItem(\'mantenimiento\',\''+g.id+'\')">Eliminar</button>':''}
+  `;
+  let selT = g?g.tipo:'Aceite';
+  document.getElementById('mantPicker').addEventListener('click', e=>{
+    const o = e.target.closest('.maint-opt'); if(!o) return;
+    document.querySelectorAll('.maint-opt').forEach(x=>x.classList.remove('sel'));
+    o.classList.add('sel'); selT = o.dataset.t;
+  });
+  if(!g) document.querySelector('.maint-opt[data-t="Aceite"]').classList.add('sel');
+  document.getElementById('sheet').__getTipo = ()=>selT;
+  openSheet();
+}
+function guardarMantenimiento(id){
+  const data = {
+    id:id||uid(),
+    tipo: document.getElementById('sheet').__getTipo(),
+    fecha: document.getElementById('m_fecha').value||todayISO(),
+    monto: Number(document.getElementById('m_monto').value)||0,
+    km: Number(document.getElementById('m_km').value)||0,
+    descripcion: document.getElementById('m_desc').value.trim()
+  };
+  if(id){ const i=DB.mantenimiento.findIndex(x=>x.id===id); DB.mantenimiento[i]=data; }
+  else DB.mantenimiento.push(data);
+  saveDB(); closeSheet(); renderGastos(); renderDashboard();
+  showToast('✓ Mantenimiento guardado');
+}
+
+/* -- Gastos fijos modal -- */
+const FIJO_TIPOS = ['Cuota del vehículo','Seguro','Habilitación','Internet','Alquiler del vehículo','Otro'];
+function openFijoModal(id){
+  const g = id ? DB.fijos.find(x=>x.id===id) : null;
+  document.getElementById('sheet').innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>${g?'Editar gasto fijo':'Nuevo gasto fijo'}</h3>
+    <div class="field"><label>Tipo</label>
+      <select id="x_tipo">${FIJO_TIPOS.map(t=>`<option ${g&&g.tipo===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Fecha</label><input type="date" id="x_fecha" value="${g?g.fecha:todayISO()}"></div>
+      <div class="field"><label>Monto (₲)</label><input type="number" id="x_monto" value="${g?g.monto:''}" placeholder="0"></div>
+    </div>
+    <button class="btn btn-primary" onclick="guardarFijo('${g?g.id:''}')">Guardar</button>
+    ${g?'<button class="btn btn-danger" onclick="borrarItem(\'fijos\',\''+g.id+'\')">Eliminar</button>':''}
+  `;
+  openSheet();
+}
+function guardarFijo(id){
+  const data = {
+    id:id||uid(),
+    tipo: document.getElementById('x_tipo').value,
+    fecha: document.getElementById('x_fecha').value||todayISO(),
+    monto: Number(document.getElementById('x_monto').value)||0
+  };
+  if(id){ const i=DB.fijos.findIndex(x=>x.id===id); DB.fijos[i]=data; }
+  else DB.fijos.push(data);
+  saveDB(); closeSheet(); renderGastos(); renderDashboard();
+  showToast('✓ Gasto fijo guardado');
+}
+
+function borrarItem(coleccion, id){
+  DB[coleccion] = DB[coleccion].filter(x=>x.id!==id);
+  saveDB(); closeSheet(); renderGastos(); renderDashboard();
+  showToast('Eliminado');
+}
+
+/* ============================================================
+   REPORTES
+   ============================================================ */
+let reporteTipo = 'dia';
+function switchReporte(tipo){
+  reporteTipo = tipo;
+  document.querySelectorAll('#view-reportes .tabs2 button').forEach(b=>b.classList.toggle('active', b.dataset.rp===tipo));
+  renderReportes();
+}
+function rangoReporte(){
+  const fechaInput = document.getElementById('reporteFecha').value || todayISO();
+  const d = new Date(fechaInput+'T00:00:00');
+  if(reporteTipo==='dia') return [fechaInput, fechaInput];
+  if(reporteTipo==='semana'){
+    const day = d.getDay()||7;
+    const monday = new Date(d); monday.setDate(d.getDate()-day+1);
+    const sunday = new Date(monday); sunday.setDate(monday.getDate()+6);
+    return [todayISO(monday), todayISO(sunday)];
+  }
+  // mes
+  const first = new Date(d.getFullYear(), d.getMonth(), 1);
+  const last = new Date(d.getFullYear(), d.getMonth()+1, 0);
+  return [todayISO(first), todayISO(last)];
+}
+document.getElementById('reporteFecha').addEventListener('change', renderReportes);
+
+function renderReportes(){
+  if(!document.getElementById('reporteFecha').value) document.getElementById('reporteFecha').value = todayISO();
+  const [desde,hasta] = rangoReporte();
+  const t = totalesRango(desde,hasta);
+  document.getElementById('repFacturado').textContent = gs(t.ingresos);
+  document.getElementById('repGastado').textContent = gs(t.gastos);
+  document.getElementById('repNeto').textContent = gs(t.neto);
+  document.getElementById('repRent').textContent = Math.round(t.rentabilidad)+'%';
+  document.getElementById('repHoras').textContent = fmtHoras(t.horas);
+  document.getElementById('repKm').textContent = Math.round(t.km)+' km';
+
+  const detalle = document.getElementById('reporteDetalle');
+  const rows = [];
+  t.viajes.forEach(v=>rows.push({fecha:v.fecha, tipo:'Viaje · '+v.plataforma, monto:(Number(v.monto)||0)+(Number(v.propina)||0)+(Number(v.bonif)||0), signo:1}));
+  t.combustible.forEach(g=>rows.push({fecha:g.fecha, tipo:'Combustible', monto:g.total, signo:-1}));
+  t.mantenimiento.forEach(g=>rows.push({fecha:g.fecha, tipo:'Mant. '+g.tipo, monto:g.monto, signo:-1}));
+  t.fijos.forEach(g=>rows.push({fecha:g.fecha, tipo:g.tipo, monto:g.monto, signo:-1}));
+  rows.sort((a,b)=>b.fecha.localeCompare(a.fecha));
+
+  detalle.innerHTML = rows.length===0
+    ? `<div class="empty"><div class="big">📄</div><div class="t">Sin movimientos en este período.</div></div>`
+    : rows.map(r=>`<div class="list-item">
+        <div class="info"><div class="t1">${r.tipo}</div><div class="t2">${isoToLabel(r.fecha)}</div></div>
+        <div class="amt ${r.signo>0?'pos':'neg'}">${r.signo>0?'':'-'}${gs(r.monto)}</div>
+      </div>`).join('');
+}
+
+function exportarCSV(){
+  const [desde,hasta] = rangoReporte();
+  const t = totalesRango(desde,hasta);
+  let csv = 'Fecha,Tipo,Detalle,Monto\n';
+  t.viajes.forEach(v=>{
+    const total = (Number(v.monto)||0)+(Number(v.propina)||0)+(Number(v.bonif)||0);
+    csv += `${v.fecha},Viaje,${v.plataforma},${total}\n`;
+  });
+  t.combustible.forEach(g=> csv += `${g.fecha},Combustible,${g.estacion||''} ${g.litros}L,-${g.total}\n`);
+  t.mantenimiento.forEach(g=> csv += `${g.fecha},Mantenimiento,${g.tipo},-${g.monto}\n`);
+  t.fijos.forEach(g=> csv += `${g.fecha},Gasto fijo,${g.tipo},-${g.monto}\n`);
+  csv += `\nResumen,,,\nIngresos,,,${t.ingresos}\nGastos,,,${t.gastos}\nGanancia neta,,,${t.neto}\n`;
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `reporte_${desde}_a_${hasta}.csv`;
+  a.click();
+  showToast('✓ CSV descargado');
+}
+
+/* ============================================================
+   MÁS: Vehículo / Recordatorios / Objetivos / Perfil / Backup
+   ============================================================ */
+function renderMas(){
+  const v = DB.vehiculo;
+  document.getElementById('vehiculoCard').innerHTML = (v.marca||v.modelo)
+    ? `<div class="l">Vehículo</div><div class="v small">${v.marca} ${v.modelo} ${v.anio?'· '+v.anio:''}</div>
+       <div style="margin-top:8px; font-size:12px; color:var(--text-dim);">Matrícula: ${v.matricula||'—'} · Km actual: ${(v.kmActual||0).toLocaleString('es-PY')}</div>`
+    : `<div class="l">Vehículo</div><div class="v small">Toca para configurar tu vehículo</div>`;
+
+  const rec = [...DB.recordatorios].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  document.getElementById('recordatoriosList').innerHTML = rec.length===0
+    ? `<div class="empty"><div class="big">🔔</div><div class="t">Sin recordatorios configurados.</div></div>`
+    : rec.map(r=>{
+        const dias = Math.ceil((new Date(r.fecha) - new Date())/86400000);
+        const urgent = dias<=7;
+        return `<div class="list-item" onclick="borrarRecordatorio('${r.id}')">
+          <div class="badge" style="background:${urgent?'#ef5b5722':'#4fa3e322'}; color:${urgent?'#ef5b57':'#4fa3e3'}">🔔</div>
+          <div class="info"><div class="t1">${r.tipo}</div><div class="t2">${isoToLabel(r.fecha)}${r.km?' · a los '+r.km+' km':''}</div></div>
+          <div class="amt small" style="color:${urgent?'var(--red)':'var(--text-dim)'}; font-size:12px;">${dias>=0?dias+' días':'Vencido'}</div>
+        </div>`;
+      }).join('');
+
+  document.getElementById('metaDiaria').textContent = DB.objetivos.diaria ? gs(DB.objetivos.diaria) : '—';
+  document.getElementById('metaSemanal').textContent = DB.objetivos.semanal ? gs(DB.objetivos.semanal) : '—';
+  document.getElementById('metaMensual').textContent = DB.objetivos.mensual ? gs(DB.objetivos.mensual) : '—';
+  const now = new Date();
+  const first = todayISO(new Date(now.getFullYear(), now.getMonth(), 1));
+  const last = todayISO(new Date(now.getFullYear(), now.getMonth()+1, 0));
+  const tMes = totalesRango(first,last);
+  const pctMes = DB.objetivos.mensual ? Math.min(100, Math.round((tMes.neto/DB.objetivos.mensual)*100)) : 0;
+  document.getElementById('metaProgreso').textContent = pctMes+'%';
+
+  document.getElementById('perfilNombre').textContent = DB.perfil.nombre || 'Toca para configurar';
+
+  renderRendimientoVehiculo();
+}
+
+function renderRendimientoVehiculo(){
+  const dep = calcDepreciacion();
+  document.getElementById('rvValorActual').textContent = dep.valido ? gs(dep.valorActual) : '—';
+  document.getElementById('rvDeprecMensual').textContent = dep.valido ? gs(dep.depreciacionMensual) : '—';
+  document.getElementById('rvDeprecAcum').textContent = dep.valido ? gs(dep.depreciacionAcumulada) : '—';
+  document.getElementById('rvPctDeprec').textContent = dep.valido ? Math.round(dep.pctDepreciado)+'%' : '—';
+  if(!dep.valido){
+    document.getElementById('rvValorActual').parentElement.querySelector('.v').title = 'Cargá el precio y la fecha de compra en la ficha del vehículo';
+  }
+
+  const cons = calcConsumo();
+  document.getElementById('rvConsumo').textContent = cons.puntos.length ? cons.promedioKmL.toFixed(1)+' km/L' : '—';
+  document.getElementById('rvCostoKmComb').textContent = cons.puntos.length ? gs(cons.promedioGsKm) : '—';
+
+  const alertaBox = document.getElementById('rvAlerta');
+  if(cons.alerta){
+    alertaBox.style.display = 'block';
+    alertaBox.innerHTML = `<div class="l" style="color:var(--red);">⚠ Atención</div><div style="font-size:12.5px; color:var(--text-dim); margin-top:4px;">${cons.alerta}</div>`;
+  } else {
+    alertaBox.style.display = 'none';
+  }
+
+  const chartCard = document.getElementById('rvChartCard');
+  if(cons.puntos.length >= 2){
+    chartCard.style.display = 'block';
+    if(charts.consumo) charts.consumo.destroy();
+    charts.consumo = new Chart(document.getElementById('chartConsumo'), {
+      type:'line',
+      data:{
+        labels: cons.puntos.map(p=>isoToLabel(p.fecha).split(' ')[0]),
+        datasets:[{ data: cons.puntos.map(p=>Number(p.kmL.toFixed(1))), borderColor:'#33c7a6', backgroundColor:'rgba(51,199,166,0.12)', fill:true, tension:0.35, pointRadius:3, pointBackgroundColor:'#33c7a6' }]
+      },
+      options: chartOpts(false)
+    });
+  } else {
+    chartCard.style.display = 'none';
+  }
+
+  // costo operativo real / km, incluyendo depreciación prorateada del mes actual
+  const now = new Date();
+  const first = todayISO(new Date(now.getFullYear(), now.getMonth(), 1));
+  const last = todayISO(new Date(now.getFullYear(), now.getMonth()+1, 0));
+  const tMes = totalesRango(first, last);
+  const depDelMes = dep.valido ? dep.depreciacionMensual : 0;
+  const gastoConDeprec = tMes.gastos + depDelMes;
+  const costoRealKm = tMes.km>0 ? gastoConDeprec/tMes.km : 0;
+  document.getElementById('rvCostoRealKm').textContent = tMes.km>0 ? gs(costoRealKm) : '—';
+}
+
+function openVehiculoModal(){
+  const v = DB.vehiculo;
+  document.getElementById('sheet').innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>Ficha del vehículo</h3>
+    <div class="row2">
+      <div class="field"><label>Marca</label><input type="text" id="v_marca" value="${v.marca||''}"></div>
+      <div class="field"><label>Modelo</label><input type="text" id="v_modelo" value="${v.modelo||''}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Año</label><input type="number" id="v_anio" value="${v.anio||''}"></div>
+      <div class="field"><label>Matrícula</label><input type="text" id="v_matricula" value="${v.matricula||''}"></div>
+    </div>
+    <div class="field"><label>Kilometraje actual</label><input type="number" id="v_km" value="${v.kmActual||0}"></div>
+    <div class="divider-label">Para calcular la depreciación</div>
+    <div class="row2">
+      <div class="field"><label>Precio de compra (₲)</label><input type="number" id="v_precio" value="${v.precioCompra||''}" placeholder="0"></div>
+      <div class="field"><label>Fecha de compra</label><input type="date" id="v_fechaCompra" value="${v.fechaCompra||''}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Vida útil (años)</label><input type="number" id="v_vidaUtil" value="${v.vidaUtilAnios||5}"></div>
+      <div class="field"><label>Valor residual (%)</label><input type="number" id="v_valorResidual" value="${v.valorResidualPct!=null?v.valorResidualPct:20}"></div>
+    </div>
+    <button class="btn btn-primary" onclick="guardarVehiculo()">Guardar</button>
+  `;
+  openSheet();
+}
+function guardarVehiculo(){
+  DB.vehiculo = {
+    marca: document.getElementById('v_marca').value.trim(),
+    modelo: document.getElementById('v_modelo').value.trim(),
+    anio: document.getElementById('v_anio').value,
+    matricula: document.getElementById('v_matricula').value.trim().toUpperCase(),
+    kmActual: Number(document.getElementById('v_km').value)||0,
+    precioCompra: Number(document.getElementById('v_precio').value)||0,
+    fechaCompra: document.getElementById('v_fechaCompra').value||'',
+    vidaUtilAnios: Number(document.getElementById('v_vidaUtil').value)||5,
+    valorResidualPct: Number(document.getElementById('v_valorResidual').value)||0
+  };
+  saveDB(); closeSheet(); renderMas();
+  showToast('✓ Vehículo actualizado');
+}
+
+function openRecordatorioModal(){
+  const tipos = ['Cambio de aceite','Cambio de cubiertas','Seguro','Habilitación','ITV','Otro'];
+  document.getElementById('sheet').innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>Nuevo recordatorio</h3>
+    <div class="field"><label>Tipo</label><select id="r_tipo">${tipos.map(t=>`<option>${t}</option>`).join('')}</select></div>
+    <div class="row2">
+      <div class="field"><label>Fecha límite</label><input type="date" id="r_fecha" value="${todayISO()}"></div>
+      <div class="field"><label>Km límite (opcional)</label><input type="number" id="r_km" placeholder="0"></div>
+    </div>
+    <button class="btn btn-primary" onclick="guardarRecordatorio()">Guardar</button>
+  `;
+  openSheet();
+}
+function guardarRecordatorio(){
+  DB.recordatorios.push({
+    id: uid(),
+    tipo: document.getElementById('r_tipo').value,
+    fecha: document.getElementById('r_fecha').value,
+    km: Number(document.getElementById('r_km').value)||0
+  });
+  saveDB(); closeSheet(); renderMas();
+  showToast('✓ Recordatorio creado');
+}
+function borrarRecordatorio(id){
+  if(!confirm('¿Eliminar este recordatorio?')) return;
+  DB.recordatorios = DB.recordatorios.filter(x=>x.id!==id);
+  saveDB(); renderMas();
+}
+
+function openObjetivosModal(){
+  const o = DB.objetivos;
+  document.getElementById('sheet').innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>Objetivos financieros</h3>
+    <div class="field"><label>Meta diaria (₲)</label><input type="number" id="o_dia" value="${o.diaria||''}" placeholder="0"></div>
+    <div class="field"><label>Meta semanal (₲)</label><input type="number" id="o_sem" value="${o.semanal||''}" placeholder="0"></div>
+    <div class="field"><label>Meta mensual (₲)</label><input type="number" id="o_mes" value="${o.mensual||''}" placeholder="0"></div>
+    <button class="btn btn-primary" onclick="guardarObjetivos()">Guardar metas</button>
+  `;
+  openSheet();
+}
+function guardarObjetivos(){
+  DB.objetivos = {
+    diaria: Number(document.getElementById('o_dia').value)||0,
+    semanal: Number(document.getElementById('o_sem').value)||0,
+    mensual: Number(document.getElementById('o_mes').value)||0
+  };
+  saveDB(); closeSheet(); renderMas(); renderDashboard();
+  showToast('✓ Metas actualizadas');
+}
+
+function openPerfilModal(){
+  const p = DB.perfil;
+  document.getElementById('sheet').innerHTML = `
+    <div class="sheet-handle"></div>
+    <h3>Perfil del conductor</h3>
+    <div class="field"><label>Nombre completo</label><input type="text" id="p_nombre" value="${p.nombre||''}"></div>
+    <div class="field"><label>Teléfono</label><input type="text" id="p_tel" value="${p.telefono||''}"></div>
+    <button class="btn btn-primary" onclick="guardarPerfil()">Guardar</button>
+  `;
+  openSheet();
+}
+function guardarPerfil(){
+  DB.perfil = {
+    nombre: document.getElementById('p_nombre').value.trim(),
+    telefono: document.getElementById('p_tel').value.trim()
+  };
+  saveDB(); closeSheet(); renderMas();
+  showToast('✓ Perfil guardado');
+}
+
+function exportarBackup(){
+  const blob = new Blob([JSON.stringify(DB,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `conductor-pro-backup-${todayISO()}.json`;
+  a.click();
+  showToast('✓ Copia de seguridad descargada');
+}
+function importarBackup(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      DB = Object.assign(DB, data);
+      saveDB(); renderAll();
+      showToast('✓ Copia restaurada');
+    }catch(e){ showToast('⚠ Archivo inválido'); }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   SHEET (modal) helpers
+   ============================================================ */
+function openSheet(){ document.getElementById('overlay').classList.add('active'); }
+function closeSheet(){ document.getElementById('overlay').classList.remove('active'); }
+document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeSheet(); });
+
+/* FAB: acción contextual según vista activa */
+document.getElementById('fabBtn').addEventListener('click', ()=>{
+  const activeView = document.querySelector('.view.active').id;
+  if(activeView==='view-dashboard' || activeView==='view-viajes') openViajeModal();
+  else if(activeView==='view-gastos'){
+    if(gastoTab==='combustible') openCombustibleModal();
+    else if(gastoTab==='mantenimiento') openMantenimientoModal();
+    else openFijoModal();
+  }
+  else if(activeView==='view-reportes') openViajeModal();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function renderAll(){
+  document.getElementById('todayPill').textContent = new Date().toLocaleDateString('es-PY', {weekday:'long', day:'numeric', month:'long'});
+  renderDashboard();
+  renderViajes();
+  renderGastos();
+  document.getElementById('reporteFecha').value = todayISO();
+  renderReportes();
+  renderMas();
+}
+
+loadDB();
+</script>
+</body>
+</html>
