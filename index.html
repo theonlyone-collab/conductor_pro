@@ -363,7 +363,9 @@
 <script>
 /* ============================================================
    CONDUCTOR PRO PARAGUAY — MVP
-   Persistencia: window.storage (Artifacts storage API)
+   Persistencia: localStorage del navegador (los datos quedan guardados
+   en este dispositivo/navegador; usá la copia de seguridad para pasarlos
+   a otro celular).
    ============================================================ */
 
 const STORE_KEY = 'cpp-data-v1';
@@ -382,9 +384,9 @@ let loaded = false;
 
 async function loadDB(){
   try{
-    const res = await window.storage.get(STORE_KEY, false);
-    if(res && res.value){
-      const parsed = JSON.parse(res.value);
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
       DB = Object.assign(DB, parsed);
     }
   }catch(e){ /* no existing data yet */ }
@@ -395,8 +397,8 @@ async function loadDB(){
 let saveTimer = null;
 function saveDB(){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async ()=>{
-    try{ await window.storage.set(STORE_KEY, JSON.stringify(DB), false); }
+  saveTimer = setTimeout(()=>{
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
     catch(e){ console.error('Error guardando datos', e); showToast('⚠ No se pudo guardar'); }
   }, 250);
 }
